@@ -35,7 +35,6 @@ services:
       - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT
     networks:
       - kafka-cluster
-
   kafka-2:
     image: confluentinc/cp-kafka:8.1.0
     container_name: kafka-2

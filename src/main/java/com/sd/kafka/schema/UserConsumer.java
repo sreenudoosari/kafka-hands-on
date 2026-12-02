@@ -21,11 +21,11 @@ public class UserConsumer {
         Properties properties = new Properties();
         properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:19092");
         properties.put(ConsumerConfig.GROUP_ID_CONFIG, "user-consumer-group");
-        properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest");
         properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaAvroDeserializer.class);
         properties.put(AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG, "http://localhost:8081");
-        // Tell deserializer to return SpecificRecord (PGUser) instead of GenericRecord
+        // Tell deserializer to return SpecificRecord (User) instead of GenericRecord
         properties.put("specific.avro.reader", true);
 
         try (KafkaConsumer<String, User> consumer = new KafkaConsumer<>(properties)) {

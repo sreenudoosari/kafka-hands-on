@@ -4,9 +4,14 @@ import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.StreamsBuilder;
 import org.apache.kafka.streams.StreamsConfig;
 import org.apache.kafka.streams.KafkaStreams;
+import org.apache.kafka.streams.Topology;
+import org.apache.kafka.streams.kstream.Branched;
 import org.apache.kafka.streams.kstream.Consumed;
 import org.apache.kafka.streams.kstream.Produced;
+
+import java.time.Duration;
 import java.util.Properties;
+import java.util.concurrent.CountDownLatch;
 
 public class KafkaWithStreams {
 
@@ -19,14 +24,36 @@ public class KafkaWithStreams {
         // Custom Serdes
         var stringSerde = Serdes.String();
         var widgetSerde = new WidgetSerde();
-
         StreamsBuilder builder = new StreamsBuilder();
+
         builder.stream("widgets", Consumed.with(stringSerde, widgetSerde))
-                .filter((key, widget) -> "red".equalsIgnoreCase(widget.colour()))
-                .mapValues(widget-> new Widget(widget.id(), widget.colour()+ "-alert", widget.size()))
-                .to("widgets-red", Produced.with(stringSerde, widgetSerde));
-        KafkaStreams streams = new KafkaStreams(builder.build(), props);
-        streams.start();
-        Runtime.getRuntime().addShutdownHook(new Thread(streams::close));
+                .peek((key, widget) -> System.out.println("Consumed widget: " + widget))
+                .split()
+                .branch((key, widget) -> "red".equalsIgnoreCase(widget.colour()),
+                        Branched.withConsumer(s -> s.to("red-widgets", Produced.with(stringSerde, widgetSerde))))
+                .defaultBranch(
+                        Branched.withConsumer(s -> s.to("other-widgets", Produced.with(stringSerde, widgetSerde))));
+
+        Topology topology = builder.build();
+        System.out.println(topology.describe());   // shows source → processors → sinks
+        KafkaStreams streams = new KafkaStreams(topology, props);
+        CountDownLatch latch = new CountDownLatch(1);
+        // called on Ctrl+C / IntelliJ "Stop"
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            System.out.println("Stopping streams...");
+            streams.close(Duration.ofSeconds(5));
+            latch.countDown();
+        }));
+        // optional: see the lifecycle (CREATED → REBALANCING → RUNNING …)
+        streams.setStateListener((newState, oldState) ->
+                System.out.println("State: " + oldState + " -> " + newState));
+        try {
+            streams.start();
+            System.out.println("Streams app running... press Ctrl+C / Stop to quit");
+            latch.await();                       // blocks here until shutdown
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        System.out.println("Streams app stopped.");
     }
 }

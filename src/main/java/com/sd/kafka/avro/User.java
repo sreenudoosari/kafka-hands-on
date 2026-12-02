@@ -14,10 +14,10 @@ import org.apache.avro.message.SchemaStore;
 
 @org.apache.avro.specific.AvroGenerated
 public class User extends org.apache.avro.specific.SpecificRecordBase implements org.apache.avro.specific.SpecificRecord {
-  private static final long serialVersionUID = 1554304153885755308L;
+  private static final long serialVersionUID = 1453172560446701916L;
 
 
-  public static final org.apache.avro.Schema SCHEMA$ = new org.apache.avro.Schema.Parser().parse("{\"type\":\"record\",\"name\":\"PGUser\",\"namespace\":\"com.sd.kafka.avro\",\"fields\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"address\",\"type\":\"string\"},{\"name\":\"user_id\",\"type\":\"string\"},{\"name\":\"country\",\"type\":\"string\",\"default\":\"undefined\"},{\"name\":\"phone\",\"type\":\"string\"},{\"name\":\"email\",\"type\":\"string\",\"default\":\"undefined\"}]}");
+  public static final org.apache.avro.Schema SCHEMA$ = new org.apache.avro.Schema.Parser().parse("{\"type\":\"record\",\"name\":\"User\",\"namespace\":\"com.sd.kafka.avro\",\"fields\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"address\",\"type\":\"string\"},{\"name\":\"user_id\",\"type\":\"string\"},{\"name\":\"city\",\"type\":\"string\",\"default\":\"city undefined\"},{\"name\":\"country\",\"type\":\"string\",\"default\":\"undefined\"},{\"name\":\"phone\",\"type\":\"string\"}]}");
   public static org.apache.avro.Schema getClassSchema() { return SCHEMA$; }
 
   private static final SpecificData MODEL$ = new SpecificData();
@@ -54,7 +54,7 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   }
 
   /**
-   * Serializes this PGUser to a ByteBuffer.
+   * Serializes this User to a ByteBuffer.
    * @return a buffer holding the serialized data for this instance
    * @throws java.io.IOException if this instance could not be serialized
    */
@@ -63,9 +63,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   }
 
   /**
-   * Deserializes a PGUser from a ByteBuffer.
+   * Deserializes a User from a ByteBuffer.
    * @param b a byte buffer holding serialized data for an instance of this class
-   * @return a PGUser instance decoded from the given buffer
+   * @return a User instance decoded from the given buffer
    * @throws java.io.IOException if the given bytes could not be deserialized into an instance of this class
    */
   public static User fromByteBuffer(
@@ -76,9 +76,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   private java.lang.CharSequence name;
   private java.lang.CharSequence address;
   private java.lang.CharSequence user_id;
+  private java.lang.CharSequence city;
   private java.lang.CharSequence country;
   private java.lang.CharSequence phone;
-  private java.lang.CharSequence email;
 
   /**
    * Default constructor.  Note that this does not initialize fields
@@ -92,17 +92,17 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
    * @param name The new value for name
    * @param address The new value for address
    * @param user_id The new value for user_id
+   * @param city The new value for city
    * @param country The new value for country
    * @param phone The new value for phone
-   * @param email The new value for email
    */
-  public User(java.lang.CharSequence name, java.lang.CharSequence address, java.lang.CharSequence user_id, java.lang.CharSequence country, java.lang.CharSequence phone, java.lang.CharSequence email) {
+  public User(java.lang.CharSequence name, java.lang.CharSequence address, java.lang.CharSequence user_id, java.lang.CharSequence city, java.lang.CharSequence country, java.lang.CharSequence phone) {
     this.name = name;
     this.address = address;
     this.user_id = user_id;
+    this.city = city;
     this.country = country;
     this.phone = phone;
-    this.email = email;
   }
 
   @Override
@@ -118,9 +118,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
     case 0: return name;
     case 1: return address;
     case 2: return user_id;
-    case 3: return country;
-    case 4: return phone;
-    case 5: return email;
+    case 3: return city;
+    case 4: return country;
+    case 5: return phone;
     default: throw new IndexOutOfBoundsException("Invalid index: " + field$);
     }
   }
@@ -133,9 +133,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
     case 0: name = (java.lang.CharSequence)value$; break;
     case 1: address = (java.lang.CharSequence)value$; break;
     case 2: user_id = (java.lang.CharSequence)value$; break;
-    case 3: country = (java.lang.CharSequence)value$; break;
-    case 4: phone = (java.lang.CharSequence)value$; break;
-    case 5: email = (java.lang.CharSequence)value$; break;
+    case 3: city = (java.lang.CharSequence)value$; break;
+    case 4: country = (java.lang.CharSequence)value$; break;
+    case 5: phone = (java.lang.CharSequence)value$; break;
     default: throw new IndexOutOfBoundsException("Invalid index: " + field$);
     }
   }
@@ -192,6 +192,23 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   }
 
   /**
+   * Gets the value of the 'city' field.
+   * @return The value of the 'city' field.
+   */
+  public java.lang.CharSequence getCity() {
+    return city;
+  }
+
+
+  /**
+   * Sets the value of the 'city' field.
+   * @param value the value to set.
+   */
+  public void setCity(java.lang.CharSequence value) {
+    this.city = value;
+  }
+
+  /**
    * Gets the value of the 'country' field.
    * @return The value of the 'country' field.
    */
@@ -226,34 +243,17 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   }
 
   /**
-   * Gets the value of the 'email' field.
-   * @return The value of the 'email' field.
-   */
-  public java.lang.CharSequence getEmail() {
-    return email;
-  }
-
-
-  /**
-   * Sets the value of the 'email' field.
-   * @param value the value to set.
-   */
-  public void setEmail(java.lang.CharSequence value) {
-    this.email = value;
-  }
-
-  /**
-   * Creates a new PGUser RecordBuilder.
-   * @return A new PGUser RecordBuilder
+   * Creates a new User RecordBuilder.
+   * @return A new User RecordBuilder
    */
   public static com.sd.kafka.avro.User.Builder newBuilder() {
     return new com.sd.kafka.avro.User.Builder();
   }
 
   /**
-   * Creates a new PGUser RecordBuilder by copying an existing Builder.
+   * Creates a new User RecordBuilder by copying an existing Builder.
    * @param other The existing builder to copy.
-   * @return A new PGUser RecordBuilder
+   * @return A new User RecordBuilder
    */
   public static com.sd.kafka.avro.User.Builder newBuilder(com.sd.kafka.avro.User.Builder other) {
     if (other == null) {
@@ -264,9 +264,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   }
 
   /**
-   * Creates a new PGUser RecordBuilder by copying an existing PGUser instance.
+   * Creates a new User RecordBuilder by copying an existing User instance.
    * @param other The existing instance to copy.
-   * @return A new PGUser RecordBuilder
+   * @return A new User RecordBuilder
    */
   public static com.sd.kafka.avro.User.Builder newBuilder(com.sd.kafka.avro.User other) {
     if (other == null) {
@@ -277,7 +277,7 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
   }
 
   /**
-   * RecordBuilder for PGUser instances.
+   * RecordBuilder for User instances.
    */
   @org.apache.avro.specific.AvroGenerated
   public static class Builder extends org.apache.avro.specific.SpecificRecordBuilderBase<User>
@@ -286,9 +286,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
     private java.lang.CharSequence name;
     private java.lang.CharSequence address;
     private java.lang.CharSequence user_id;
+    private java.lang.CharSequence city;
     private java.lang.CharSequence country;
     private java.lang.CharSequence phone;
-    private java.lang.CharSequence email;
 
     /** Creates a new Builder */
     private Builder() {
@@ -313,22 +313,22 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
         this.user_id = data().deepCopy(fields()[2].schema(), other.user_id);
         fieldSetFlags()[2] = other.fieldSetFlags()[2];
       }
-      if (isValidValue(fields()[3], other.country)) {
-        this.country = data().deepCopy(fields()[3].schema(), other.country);
+      if (isValidValue(fields()[3], other.city)) {
+        this.city = data().deepCopy(fields()[3].schema(), other.city);
         fieldSetFlags()[3] = other.fieldSetFlags()[3];
       }
-      if (isValidValue(fields()[4], other.phone)) {
-        this.phone = data().deepCopy(fields()[4].schema(), other.phone);
+      if (isValidValue(fields()[4], other.country)) {
+        this.country = data().deepCopy(fields()[4].schema(), other.country);
         fieldSetFlags()[4] = other.fieldSetFlags()[4];
       }
-      if (isValidValue(fields()[5], other.email)) {
-        this.email = data().deepCopy(fields()[5].schema(), other.email);
+      if (isValidValue(fields()[5], other.phone)) {
+        this.phone = data().deepCopy(fields()[5].schema(), other.phone);
         fieldSetFlags()[5] = other.fieldSetFlags()[5];
       }
     }
 
     /**
-     * Creates a Builder by copying an existing PGUser instance
+     * Creates a Builder by copying an existing User instance
      * @param other The existing instance to copy.
      */
     private Builder(com.sd.kafka.avro.User other) {
@@ -345,16 +345,16 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
         this.user_id = data().deepCopy(fields()[2].schema(), other.user_id);
         fieldSetFlags()[2] = true;
       }
-      if (isValidValue(fields()[3], other.country)) {
-        this.country = data().deepCopy(fields()[3].schema(), other.country);
+      if (isValidValue(fields()[3], other.city)) {
+        this.city = data().deepCopy(fields()[3].schema(), other.city);
         fieldSetFlags()[3] = true;
       }
-      if (isValidValue(fields()[4], other.phone)) {
-        this.phone = data().deepCopy(fields()[4].schema(), other.phone);
+      if (isValidValue(fields()[4], other.country)) {
+        this.country = data().deepCopy(fields()[4].schema(), other.country);
         fieldSetFlags()[4] = true;
       }
-      if (isValidValue(fields()[5], other.email)) {
-        this.email = data().deepCopy(fields()[5].schema(), other.email);
+      if (isValidValue(fields()[5], other.phone)) {
+        this.phone = data().deepCopy(fields()[5].schema(), other.phone);
         fieldSetFlags()[5] = true;
       }
     }
@@ -480,6 +480,46 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
     }
 
     /**
+      * Gets the value of the 'city' field.
+      * @return The value.
+      */
+    public java.lang.CharSequence getCity() {
+      return city;
+    }
+
+
+    /**
+      * Sets the value of the 'city' field.
+      * @param value The value of 'city'.
+      * @return This builder.
+      */
+    public com.sd.kafka.avro.User.Builder setCity(java.lang.CharSequence value) {
+      validate(fields()[3], value);
+      this.city = value;
+      fieldSetFlags()[3] = true;
+      return this;
+    }
+
+    /**
+      * Checks whether the 'city' field has been set.
+      * @return True if the 'city' field has been set, false otherwise.
+      */
+    public boolean hasCity() {
+      return fieldSetFlags()[3];
+    }
+
+
+    /**
+      * Clears the value of the 'city' field.
+      * @return This builder.
+      */
+    public com.sd.kafka.avro.User.Builder clearCity() {
+      city = null;
+      fieldSetFlags()[3] = false;
+      return this;
+    }
+
+    /**
       * Gets the value of the 'country' field.
       * @return The value.
       */
@@ -494,9 +534,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
       * @return This builder.
       */
     public com.sd.kafka.avro.User.Builder setCountry(java.lang.CharSequence value) {
-      validate(fields()[3], value);
+      validate(fields()[4], value);
       this.country = value;
-      fieldSetFlags()[3] = true;
+      fieldSetFlags()[4] = true;
       return this;
     }
 
@@ -505,7 +545,7 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
       * @return True if the 'country' field has been set, false otherwise.
       */
     public boolean hasCountry() {
-      return fieldSetFlags()[3];
+      return fieldSetFlags()[4];
     }
 
 
@@ -515,7 +555,7 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
       */
     public com.sd.kafka.avro.User.Builder clearCountry() {
       country = null;
-      fieldSetFlags()[3] = false;
+      fieldSetFlags()[4] = false;
       return this;
     }
 
@@ -534,9 +574,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
       * @return This builder.
       */
     public com.sd.kafka.avro.User.Builder setPhone(java.lang.CharSequence value) {
-      validate(fields()[4], value);
+      validate(fields()[5], value);
       this.phone = value;
-      fieldSetFlags()[4] = true;
+      fieldSetFlags()[5] = true;
       return this;
     }
 
@@ -545,7 +585,7 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
       * @return True if the 'phone' field has been set, false otherwise.
       */
     public boolean hasPhone() {
-      return fieldSetFlags()[4];
+      return fieldSetFlags()[5];
     }
 
 
@@ -555,46 +595,6 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
       */
     public com.sd.kafka.avro.User.Builder clearPhone() {
       phone = null;
-      fieldSetFlags()[4] = false;
-      return this;
-    }
-
-    /**
-      * Gets the value of the 'email' field.
-      * @return The value.
-      */
-    public java.lang.CharSequence getEmail() {
-      return email;
-    }
-
-
-    /**
-      * Sets the value of the 'email' field.
-      * @param value The value of 'email'.
-      * @return This builder.
-      */
-    public com.sd.kafka.avro.User.Builder setEmail(java.lang.CharSequence value) {
-      validate(fields()[5], value);
-      this.email = value;
-      fieldSetFlags()[5] = true;
-      return this;
-    }
-
-    /**
-      * Checks whether the 'email' field has been set.
-      * @return True if the 'email' field has been set, false otherwise.
-      */
-    public boolean hasEmail() {
-      return fieldSetFlags()[5];
-    }
-
-
-    /**
-      * Clears the value of the 'email' field.
-      * @return This builder.
-      */
-    public com.sd.kafka.avro.User.Builder clearEmail() {
-      email = null;
       fieldSetFlags()[5] = false;
       return this;
     }
@@ -607,9 +607,9 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
         record.name = fieldSetFlags()[0] ? this.name : (java.lang.CharSequence) defaultValue(fields()[0]);
         record.address = fieldSetFlags()[1] ? this.address : (java.lang.CharSequence) defaultValue(fields()[1]);
         record.user_id = fieldSetFlags()[2] ? this.user_id : (java.lang.CharSequence) defaultValue(fields()[2]);
-        record.country = fieldSetFlags()[3] ? this.country : (java.lang.CharSequence) defaultValue(fields()[3]);
-        record.phone = fieldSetFlags()[4] ? this.phone : (java.lang.CharSequence) defaultValue(fields()[4]);
-        record.email = fieldSetFlags()[5] ? this.email : (java.lang.CharSequence) defaultValue(fields()[5]);
+        record.city = fieldSetFlags()[3] ? this.city : (java.lang.CharSequence) defaultValue(fields()[3]);
+        record.country = fieldSetFlags()[4] ? this.country : (java.lang.CharSequence) defaultValue(fields()[4]);
+        record.phone = fieldSetFlags()[5] ? this.phone : (java.lang.CharSequence) defaultValue(fields()[5]);
         return record;
       } catch (org.apache.avro.AvroMissingFieldException e) {
         throw e;
@@ -648,11 +648,11 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
 
     out.writeString(this.user_id);
 
+    out.writeString(this.city);
+
     out.writeString(this.country);
 
     out.writeString(this.phone);
-
-    out.writeString(this.email);
 
   }
 
@@ -667,11 +667,11 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
 
       this.user_id = in.readString(this.user_id instanceof Utf8 ? (Utf8)this.user_id : null);
 
+      this.city = in.readString(this.city instanceof Utf8 ? (Utf8)this.city : null);
+
       this.country = in.readString(this.country instanceof Utf8 ? (Utf8)this.country : null);
 
       this.phone = in.readString(this.phone instanceof Utf8 ? (Utf8)this.phone : null);
-
-      this.email = in.readString(this.email instanceof Utf8 ? (Utf8)this.email : null);
 
     } else {
       for (int i = 0; i < 6; i++) {
@@ -689,15 +689,15 @@ public class User extends org.apache.avro.specific.SpecificRecordBase implements
           break;
 
         case 3:
-          this.country = in.readString(this.country instanceof Utf8 ? (Utf8)this.country : null);
+          this.city = in.readString(this.city instanceof Utf8 ? (Utf8)this.city : null);
           break;
 
         case 4:
-          this.phone = in.readString(this.phone instanceof Utf8 ? (Utf8)this.phone : null);
+          this.country = in.readString(this.country instanceof Utf8 ? (Utf8)this.country : null);
           break;
 
         case 5:
-          this.email = in.readString(this.email instanceof Utf8 ? (Utf8)this.email : null);
+          this.phone = in.readString(this.phone instanceof Utf8 ? (Utf8)this.phone : null);
           break;
 
         default:

@@ -1,0 +1,56 @@
+-- =====================================================================
+--  ksqlDB DEMO - same log routing as LogsWithStreams, in SQL
+--  Input : app-logs   (key = service, value = "LEVEL service: message [time]")
+--  Output: error-logs-ksql / other-logs-ksql  (+ bonus: a TABLE of counts)
+-- =====================================================================
+
+-- 0. open the ksqlDB CLI (from your terminal)
+--    docker exec -it ksqldb-cli ksql http://ksqldb-server:8088
+
+-- 1. read topics from the beginning (like auto.offset.reset=earliest)
+SET 'auto.offset.reset' = 'earliest';
+
+-- 2. look at the raw topic (no stream needed)
+SHOW TOPICS;
+PRINT 'app-logs' FROM BEGINNING LIMIT 5;
+
+-- 3. declare a STREAM on top of the existing topic (no data is copied)
+--    KAFKA format = plain String key / plain String value
+CREATE STREAM app_logs (
+    service VARCHAR KEY,
+    line    VARCHAR
+) WITH (
+    KAFKA_TOPIC  = 'app-logs',
+    KEY_FORMAT   = 'KAFKA',
+    VALUE_FORMAT = 'KAFKA'
+);
+
+DESCRIBE app_logs;
+
+-- 4. push query: live view, runs until Ctrl+C (start LogProducer to see lines arrive)
+SELECT service, line FROM app_logs EMIT CHANGES;
+
+-- 5. the routing = 2 persistent queries (each one is a Kafka Streams app inside ksqlDB)
+--    ERROR lines  -> error-logs-ksql
+CREATE STREAM error_logs WITH (KAFKA_TOPIC = 'error-logs-ksql', PARTITIONS = 3) AS
+    SELECT service, line
+    FROM app_logs
+    WHERE line LIKE 'ERROR%'
+    EMIT CHANGES;
+
+--    everything else -> other-logs-ksql
+CREATE STREAM other_logs WITH (KAFKA_TOPIC = 'other-logs-ksql', PARTITIONS = 3) AS
+    SELECT service, line
+    FROM app_logs
+    WHERE line NOT LIKE 'ERROR%'
+    EMIT CHANGES;
+
+-- check the result
+SELECT * FROM error_logs EMIT CHANGES;      -- Ctrl+C to stop
+
+-- 6. under the hood: ksqlDB generated Kafka Streams topologies
+SHOW QUERIES;
+-- EXPLAIN <query id from SHOW QUERIES>;    -- e.g. EXPLAIN CSAS_ERROR_LOGS_3;  shows the topology
+
+-- 7. transformation (the ".mapValues(toUpperCase)" of the Streams demo)
+SELECT service, UCASE(line) AS line_upper FROM app_logs EMIT CHANGES;

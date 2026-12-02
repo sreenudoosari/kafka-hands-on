@@ -1,20 +1,18 @@
 package com.sd.kafka.streams.basic;
 
 import org.apache.kafka.clients.consumer.*;
-import org.apache.kafka.clients.producer.KafkaProducer;
-import org.apache.kafka.clients.producer.Producer;
-import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Properties;
+import java.util.concurrent.ExecutionException;
 
 public class KafkaWithoutStreams {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ExecutionException, InterruptedException {
         try (Consumer<String, Widget> consumer = new KafkaConsumer<>(consumerProperties());
              Producer<String, Widget> producer = new KafkaProducer<>(producerProperties())) {
             consumer.subscribe(Collections.singletonList("widgets"));
@@ -26,15 +24,16 @@ public class KafkaWithoutStreams {
                     System.out.println("Consumed widget: " + widget);
                     if (widget.colour().equalsIgnoreCase("red")) {
                         ProducerRecord<String, Widget> producerRecord =
-                                new ProducerRecord<>("widgets-red-simple", record.key(), widget);
-                        producer.send(producerRecord, (metadata, exception) -> {
-                            if (exception == null) {
-                                System.out.printf("Forwarded to widgets-red topic (partition=%d, offset=%d)%n",
-                                        metadata.partition(), metadata.offset());
-                            } else {
-                                exception.printStackTrace();
-                            }
-                        });
+                                new ProducerRecord<>("red-widgets", record.key(), widget);
+                        RecordMetadata metadata = producer.send(producerRecord).get();
+                        System.out.printf("Forwarded to widgets-red topic (partition=%d, offset=%d)%n",
+                                metadata.partition(), metadata.offset());
+                    } else {
+                        ProducerRecord<String, Widget> producerRecord =
+                                new ProducerRecord<>("other-widgets", record.key(), widget);
+                        RecordMetadata metadata = producer.send(producerRecord).get();
+                        System.out.printf("Forwarded to other-widgets topic (partition=%d, offset=%d)%n",
+                                metadata.partition(), metadata.offset());
                     }
                 }
             }

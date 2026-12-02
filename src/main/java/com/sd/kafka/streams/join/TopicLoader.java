@@ -31,7 +31,7 @@ public class TopicLoader {
         Properties properties = new Properties();
         properties.put(StreamsConfig.APPLICATION_ID_CONFIG, "my_topic_ktable");
         properties.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:19092");
-        properties.put("schema.registry.url", "http://localhost:8085");
+        properties.put("schema.registry.url", "http://localhost:8081");
         properties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaAvroSerializer.class);
 

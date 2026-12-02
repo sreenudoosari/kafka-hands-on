@@ -1,0 +1,83 @@
+KAFKA SECURITY DEMO - Authentication (SASL/PLAIN) + Authorization (ACLs)
+=========================================================================
+Users (kafka_server_jaas.conf):  admin/admin-secret   alice/alice-secret   bob/bob-secret
+Listeners:
+  EXTERNAL  localhost:19092-19094  -> SASL_PLAINTEXT  (your Java apps, from Windows)
+  PLAINTEXT kafka-x:9092           -> no security, ONLY inside the docker network (CLI admin)
+  CONTROLLER 9093                  -> KRaft internal
+
+Put docker-compose.yml + kafka_server_jaas.conf in the same folder.
+Stop the other cluster first (same container names and ports):  docker compose down
+
+
+------------------------------------------------------------------
+PART 1 - AUTHENTICATION ("who are you?")
+------------------------------------------------------------------
+1. Start the secured cluster
+   docker compose up -d
+   docker logs kafka-0 | grep -i sasl          (optional: see SASL_PLAINTEXT on 19092)
+    or
+    docker logs kafka-0 | Select-String  sasl  ( in powershell if grep is absent )
+
+2. Create the topic (internal listener, from inside the container)
+   docker exec -it kafka-1 /usr/bin/kafka-topics --create --topic secure-topic --partitions 3 --bootstrap-server kafka-1:9092
+
+3. Run SecureProducer with NO arguments
+   -> FAILED: TimeoutException ... (client logs: "disconnected" / unexpected handshake)
+   Why: the client speaks plain Kafka, the broker expects a SASL handshake.
+
+4. Run SecureProducer with:  alice wrong-password
+   -> FAILED: SaslAuthenticationException: Authentication failed: Invalid username or password
+
+5. Run SecureProducer with:  alice alice-secret
+   -> OK -> partition=.. offset=..
+
+6. Run SecureConsumer with:  bob bob-secret
+   -> Received: secret message from alice
+
+   Message: every authenticated user can do everything. Authentication is not authorization.
+
+
+------------------------------------------------------------------
+PART 2 - AUTHORIZATION / ACLs ("what are you allowed to do?")
+------------------------------------------------------------------
+7. In docker-compose.yml, uncomment the 3 STEP 2 lines in each broker, then:
+   docker compose up -d                       (recreates the brokers)
+   - StandardAuthorizer = KRaft ACL engine
+   - super users: admin, and ANONYMOUS (= the internal PLAINTEXT listener + controllers)
+   - allow.everyone.if.no.acl.found=false -> no ACL = denied
+
+8. Run SecureProducer with:  alice alice-secret
+   -> FAILED: TopicAuthorizationException: Not authorized to access topics: [secure-topic]
+
+9. Give rights: alice may WRITE, bob may READ (topic + consumer group)
+   docker exec -it kafka-1 /usr/bin/kafka-acls --bootstrap-server kafka-1:9092 \
+     --add --allow-principal User:alice --operation Write --topic secure-topic
+
+   docker exec -it kafka-1 /usr/bin/kafka-acls --bootstrap-server kafka-1:9092 \
+     --add --allow-principal User:bob --operation Read --topic secure-topic --group secure-group
+
+   docker exec -it kafka-1 /usr/bin/kafka-acls --bootstrap-server kafka-1:9092 --list
+
+10. SecureProducer  alice alice-secret   -> OK
+    SecureConsumer  bob bob-secret       -> Received ...
+
+11. Swap roles:
+    SecureProducer  bob bob-secret       -> FAILED: TopicAuthorizationException (bob can only read)
+    SecureConsumer  alice alice-secret   -> FAILED: GroupAuthorizationException / TopicAuthorizationException
+
+12. (optional) remove a right live
+    docker exec -it kafka-1 /usr/bin/kafka-acls --bootstrap-server kafka-1:9092 \
+      --remove --allow-principal User:bob --operation Read --topic secure-topic --group secure-group --force
+
+
+------------------------------------------------------------------
+KEY MESSAGES
+------------------------------------------------------------------
+- Authentication (SASL: PLAIN, SCRAM, OAUTHBEARER, GSSAPI/Kerberos, or mTLS) = who you are
+- Authorization (ACLs: principal + operation + resource) = what you may do
+- Encryption (TLS / SSL) = nobody can read the traffic
+- SASL_PLAINTEXT sends the password IN CLEAR on the network -> demo only.
+  Production: SASL_SSL (SASL + TLS), and SCRAM-SHA-512 or OAUTHBEARER instead of PLAIN
+  (PLAIN users are in a static file; SCRAM users are stored in Kafka and can be added live).
+- In production the internal listeners are secured too (no ANONYMOUS super user).

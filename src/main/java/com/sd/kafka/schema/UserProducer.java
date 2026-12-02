@@ -27,6 +27,7 @@ public class UserProducer {
                 .setAddress("123 Main Street")
                 .setUserId("u0012")
                 .setCountry("FR")
+                //.setPincode("75001")
                 .setPhone("123")
                 .build();
 
@@ -35,6 +36,7 @@ public class UserProducer {
                 .setAddress("456 Second Avenue")
                 .setUserId("u0022")
                 .setCountry("US")
+                //.setPincode("75002")
                 .setPhone("456")
                 .build();
 
