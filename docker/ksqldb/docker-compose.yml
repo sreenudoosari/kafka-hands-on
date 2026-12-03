@@ -40,7 +40,6 @@ services:
       - kafka_1_data:/confluentinc/kafka
     networks:
       - kafka-cluster
-
   kafka-2:
     image: confluentinc/cp-kafka:8.1.0
     container_name: kafka-2
@@ -105,7 +104,6 @@ services:
       - schema-registry
     networks:
       - kafka-cluster
-
   schema-registry:
     image: confluentinc/cp-schema-registry:8.1.0
     container_name: schema-registry
@@ -129,7 +127,6 @@ services:
       retries: 4
     networks:
       - kafka-cluster
-
   ksqldb-server:
     image: confluentinc/ksqldb-server:0.29.0
     container_name: ksqldb-server
@@ -147,7 +144,6 @@ services:
       KSQL_LISTENERS: "http://0.0.0.0:8088"
     networks:
       - kafka-cluster
-
   # ksqlDB CLI (pour interagir avec ksqlDB via la ligne de commande)
   ksqldb-cli:
     image: confluentinc/ksqldb-cli:0.29.0

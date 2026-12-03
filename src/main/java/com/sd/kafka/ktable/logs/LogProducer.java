@@ -27,7 +27,7 @@ public class LogProducer {
             "payment refused", "order created", "disk usage 80%", "connection reset");
 
     public static void main(String[] args) throws InterruptedException {
-        long delayMs     = args.length > 0 ? Long.parseLong(args[0]) : 10000;
+        long delayMs     = args.length > 0 ? Long.parseLong(args[0]) : 3000;
         long maxMessages = args.length > 1 ? Long.parseLong(args[1]) : Long.MAX_VALUE;
 
         Properties props = new Properties();

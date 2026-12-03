@@ -54,9 +54,9 @@ Vous pouvez vérifier la bonne installation du connecteur :
 Via http://localhost:8083 /connectors : Liste des connecteurs actifs
 •
 Via l’interface de RedPanda
-Alimenter le topic position
+Alimenter le topic mylogs
 Vous pouvez visualiser les effets du connecteur
 •
-Via ElasticSearch : http://localhost:9200/position/_search
+Via ElasticSearch : http://localhost:9200/mylogs_index/_search
 •
 Via Kibana : http://localhost:5601

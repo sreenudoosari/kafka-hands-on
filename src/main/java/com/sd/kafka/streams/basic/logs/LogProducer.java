@@ -47,13 +47,7 @@ public class LogProducer {
                 String message = MESSAGES.get(random.nextInt(MESSAGES.size()));
                 String line    = level + " " + service + ": " + message + " [" + LocalTime.now().format(time) + "]";
 
-                producer.send(new ProducerRecord<>(TOPIC, service, line), (metadata, exception) -> {
-                    if (exception == null) {
-                        System.out.printf("Sent p%d o%d | %s%n", metadata.partition(), metadata.offset(), line);
-                    } else {
-                        System.err.println("Send failed: " + exception.getMessage());
-                    }
-                });
+                producer.send(new ProducerRecord<>(TOPIC, service, line));
 
                 Thread.sleep(delayMs);
             }

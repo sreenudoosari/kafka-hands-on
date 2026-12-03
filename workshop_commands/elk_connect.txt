@@ -1,0 +1,209 @@
+========================================================
+ KAFKA CONNECT + ELK STACK DEMO
+ Goal: read the "mylogs" Kafka topic and sink it into
+       Elasticsearch via Kafka Connect, then visualize
+       the data in Kibana.
+========================================================
+
+ARCHITECTURE
+------------
+LogProducer (Java)
+    -> Kafka topic : mylogs
+        -> Kafka Connect (ElasticsearchSinkConnector)
+            -> Elasticsearch (index : mylogs)
+                -> Kibana (Discover / Data View)
+
+
+--------------------------------------------------------
+STEP 1 — Build the custom Kafka Connect image
+--------------------------------------------------------
+
+The Dockerfile installs the Confluent Elasticsearch
+Sink Connector plugin (v15) at build time — no download
+at container startup.
+
+From the docker/connect folder:
+
+    docker build -t my-kafka-connect-with-elasticsearch .
+
+Only needs to be run once (or after changing the
+Dockerfile).
+
+
+--------------------------------------------------------
+STEP 2 — Start the stack
+--------------------------------------------------------
+
+    docker-compose up -d
+
+Containers started:
+  - kafka-0, kafka-1, kafka-2       (KRaft brokers)
+  - schema-registry                 (port 8081)
+  - redpanda                        (Kafka UI, port 9090)
+  - akhq                            (Kafka UI, port 8080)
+  - elasticsearch                   (port 9200)
+  - kibana                          (port 5601)
+  - kafka-connect                   (port 8083)
+
+Wait ~30 seconds for all services to be ready.
+
+
+--------------------------------------------------------
+STEP 3 — Verify the plugin is loaded
+--------------------------------------------------------
+
+Open in a browser or via curl:
+
+    http://localhost:8083/connector-plugins
+
+Check that the following class is present:
+    "io.confluent.connect.elasticsearch.ElasticsearchSinkConnector"
+
+If not visible yet, wait another 30 seconds — Kafka
+Connect scans plugins on startup.
+
+
+--------------------------------------------------------
+STEP 4 — Create the Elasticsearch Sink connector
+--------------------------------------------------------
+
+Run the following curl command in a terminal:
+
+    curl -X POST http://localhost:8083/connectors \
+    -H "Content-Type: application/json" \
+    -d '{
+      "name": "es-sink",
+      "config": {
+        "connector.class": "io.confluent.connect.elasticsearch.ElasticsearchSinkConnector",
+        "tasks.max": "1",
+        "topics": "mylogs",
+        "connection.url": "http://elasticsearch:9200",
+        "type.name": "log",
+        "key.ignore": "true",
+        "schema.ignore": "true",
+        "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "key.converter.schemas.enable": "false",
+        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "value.converter.schemas.enable": "false",
+        "consumer.override.auto.offset.reset": "latest"
+      }
+    }'
+
+Key configuration notes:
+  - topics = "mylogs"               => Kafka source topic
+  - connection.url                  => internal Docker URL (not localhost)
+  - value.converter = JsonConverter => messages must be valid JSON
+  - value.converter.schemas.enable = false => plain JSON, no schema wrapper
+  - consumer.override.auto.offset.reset = latest
+      => connector only reads new messages from this point
+         forward (skips any existing messages in the topic)
+
+Check the connector status:
+
+    http://localhost:8083/connectors/es-sink/status
+
+The "state" field of the task must show "RUNNING".
+
+
+--------------------------------------------------------
+STEP 5 — Produce messages to the mylogs topic
+--------------------------------------------------------
+
+Run the Java class:
+    com.sd.kafka.streams.basic.logs.LogProducer
+
+It produces JSON messages in the following format:
+    {
+      "@timestamp": <epoch_millis>,
+      "level": "INFO|WARN|ERROR",
+      "service": "payment|orders|auth|catalog",
+      "message": "..."
+    }
+
+IMPORTANT: messages must be valid JSON.
+The connector uses JsonConverter — plain text messages
+would cause a NotXContentException error and fail the
+connector task.
+
+The producer runs continuously (Ctrl+C to stop).
+Default delay: 2 seconds between messages.
+
+
+--------------------------------------------------------
+STEP 6 — Verify data in Elasticsearch
+--------------------------------------------------------
+
+Check that the "mylogs" index was created and contains
+documents:
+
+    http://localhost:9200/mylogs/_count
+
+    http://localhost:9200/mylogs/_search?pretty
+
+Note: the connector automatically creates the index
+named after the topic ("mylogs" topic -> "mylogs" index).
+
+
+--------------------------------------------------------
+STEP 7 — Visualize in Kibana
+--------------------------------------------------------
+
+1. Open Kibana: http://localhost:5601
+
+2. Navigate to:
+   Stack Management -> Index Patterns -> Create index pattern
+
+3. Enter the pattern: mylogs
+   Click "Next step"
+
+4. Select the time field: @timestamp
+   Click "Create index pattern"
+
+5. Go to "Discover" (left sidebar)
+   Select "mylogs" from the Data View dropdown
+
+6. Log entries appear with the fields:
+   @timestamp, level, service, message
+
+7. Example KQL filters:
+   level : "ERROR"
+   service : "payment"
+   message : "timeout*"
+
+
+--------------------------------------------------------
+STEP 8 — Stop the stack
+--------------------------------------------------------
+
+    docker-compose down
+
+
+--------------------------------------------------------
+KEY TAKEAWAYS
+--------------------------------------------------------
+
+1. Message format
+   => The ES Sink connector requires valid JSON messages.
+   => Use JsonConverter (not StringConverter) so the
+      XContent type is properly detected by the ES client.
+
+2. Elasticsearch version
+   => Use ES 7.x with connector v15.0.2.
+   => The connector uses the ES 7.17 REST High Level
+      Client which is NOT compatible with ES 8.x / 9.x.
+
+3. consumer.override.auto.offset.reset = latest
+   => Prevents the connector from replaying old messages
+      already in the topic when it first starts.
+
+4. Elasticsearch index name
+   => Connector v15 uses the topic name as the index name
+      by default.
+      topic "mylogs" => ES index "mylogs"
+
+5. Elasticsearch connection URL
+   => Use the Docker service name "elasticsearch",
+      not "localhost".
+      connection.url = http://elasticsearch:9200
+
+========================================================

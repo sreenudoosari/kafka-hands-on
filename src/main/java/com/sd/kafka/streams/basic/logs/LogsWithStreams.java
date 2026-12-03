@@ -28,10 +28,10 @@ public class LogsWithStreams {
 
         StreamsBuilder builder = new StreamsBuilder();
         builder.<String, String>stream("app-logs")
-               .peek((key, line) -> System.out.println("Consumed: " + line))
+
                .split()
                .branch((key, line) -> line != null && line.startsWith("ERROR"),
-                       Branched.withConsumer(s -> s.to("error-logs")))
+                       Branched.withConsumer(s -> s.to("error-stream-logs")))
                .defaultBranch(
                        Branched.withConsumer(s -> s.to("other-logs")));
 
